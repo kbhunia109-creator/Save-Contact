@@ -1,0 +1,74 @@
+<!-- ================= DEMO "SAVE CONTACT" BUTTON =================
+     Edit ONLY the values inside quotes " " in CONTACT DETAILS.
+     Leave a value empty "" to skip it.
+     Phone: country code, no spaces, e.g. "+919876543210"
+     ============================================================== -->
+
+<button class="save-contact-btn" onclick="saveContact()">📞 Save Contact</button>
+
+<style>
+  .save-contact-btn {
+    background: #0b6e4f;      /* button color */
+    color: #ffffff;           /* text color */
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .save-contact-btn:hover { background: #08543c; }  /* hover color */
+</style>
+
+<script>
+  /* ======================= CONTACT DETAILS ======================= */
+  var contact = {
+    businessName : "Your Business Name",
+    firstName    : "",          // for a person, e.g. "Rahul" ("" for a business)
+    lastName     : "",          // for a person, e.g. "Sharma"
+    designation  : "Your Designation or Business Type",
+    phone        : "+919999999999",
+    mobile       : "+918888888888",   // second number ("" if none)
+    email        : "info@yourbusiness.com",
+    website      : "https://www.yourbusiness.com",
+    street       : "Street Address",
+    city         : "City",
+    state        : "State",
+    pincode      : "PIN Code",
+    country      : "India",
+    note         : "Short description of your business, services or tagline",
+    fileName     : "Your-Business-Name.vcf"
+  };
+  /* ================== DO NOT EDIT BELOW THIS LINE ================== */
+
+  function esc(v) { return String(v).replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;"); }
+
+  function saveContact() {
+    var c = contact;
+    var isPerson = c.firstName || c.lastName;
+    var fullName = isPerson ? (c.firstName + " " + c.lastName).trim() : c.businessName;
+    var lines = ["BEGIN:VCARD", "VERSION:3.0"];
+
+    lines.push(isPerson ? "N:" + esc(c.lastName) + ";" + esc(c.firstName) + ";;;"
+                        : "N:;" + esc(c.businessName) + ";;;");
+    lines.push("FN:" + esc(fullName));
+    if (c.businessName) lines.push("ORG:" + esc(c.businessName));
+    if (c.designation)  lines.push("TITLE:" + esc(c.designation));
+    if (c.phone)        lines.push("TEL;TYPE=WORK,VOICE:" + c.phone);
+    if (c.mobile)       lines.push("TEL;TYPE=CELL:" + c.mobile);
+    if (c.email)        lines.push("EMAIL;TYPE=INTERNET,WORK:" + c.email);
+    if (c.website)      lines.push("URL:" + c.website);
+    if (c.street || c.city || c.state || c.pincode || c.country)
+      lines.push("ADR;TYPE=WORK:;;" + [c.street, c.city, c.state, c.pincode, c.country].map(esc).join(";"));
+    if (c.note)         lines.push("NOTE:" + esc(c.note));
+    lines.push("END:VCARD");
+
+    var blob = new Blob([lines.join("\r\n")], { type: "text/vcard;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = c.fileName || "contact.vcf";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+</script>
